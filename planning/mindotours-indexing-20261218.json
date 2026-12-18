@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-18",
+  "account": "mindobirdwatching@gmail.com",
+  "property": "sc-domain:mindotours.com",
+  "release": "c2350a6",
+  "attempts": 1,
+  "accepted": 0,
+  "stop_reason": "Quota Exceeded: daily quota; try submitting again tomorrow",
+  "retry_boundary": "No further requests December 18. Reinspect before retry in a later daily quota window; no automatic retry scheduled.",
+  "items": [
+    {
+      "url": "https://mindotours.com/mindo-travel-guide/",
+      "indexed": true,
+      "last_crawl_displayed": "Nov 30, 2026, 12:57:55 AM",
+      "google_canonical": "Inspected URL",
+      "fetch": "Successful",
+      "crawl_allowed": true,
+      "indexing_allowed": true,
+      "request_status": "quota_rejected",
+      "accepted": false
+    },
+    {
+      "url": "https://mindotours.com/es/guia-de-viaje-mindo/",
+      "indexed": true,
+      "last_crawl_displayed": "Nov 30, 2026, 12:35:52 AM",
+      "google_canonical": "Inspected URL",
+      "fetch": "Successful",
+      "crawl_allowed": true,
+      "indexing_allowed": true,
+      "request_status": "not_attempted_after_quota_stop",
+      "accepted": false
+    },
+    {
+      "url": "https://mindotours.com/things-to-do-in-mindo/",
+      "indexed": true,
+      "last_crawl_displayed": "Dec 1, 2026, 11:37:33 AM",
+      "google_canonical": "Inspected URL",
+      "fetch": "Successful",
+      "crawl_allowed": true,
+      "indexing_allowed": true,
+      "request_status": "not_attempted_after_quota_stop",
+      "accepted": false
+    },
+    {
+      "url": "https://mindotours.com/es/cosas-que-hacer-en-mindo/",
+      "indexed": true,
+      "last_crawl_displayed": "Dec 17, 2026, 2:54:02 AM",
+      "google_canonical": "Inspected URL",
+      "fetch": "Successful",
+      "crawl_allowed": true,
+      "indexing_allowed": true,
+      "request_status": "not_attempted_after_quota_stop",
+      "accepted": false
+    }
+  ]
+}

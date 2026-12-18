@@ -1,6 +1,6 @@
 {
   "date": "2026-12-18",
-  "status": "staging_candidate",
+  "status": "production_verified_indexing_quota_hold",
   "owner_request": "Prepare travel guide and things-to-do EN/ES on staging for approval before publication",
   "pairs": [
     {
@@ -45,18 +45,125 @@
   "new_product_claims": false,
   "imagery_changed": false,
   "metadata_changed": false,
-  "production_published": false,
+  "production_published": true,
   "indexing_requests": 0,
   "production_sitemap_changed": false,
-  "human_spanish_review": "pending owner review",
+  "human_spanish_review": "Owner approved publication; independent professional review not claimed",
   "qa": {
     "site_audit": "82 public HTML pages passed",
     "bilingual_audit": "41 pairs passed",
     "javascript_syntax": "passed analytics.js",
-    "diff_check": "passed"
+    "diff_check": "passed",
+    "desktop": "Four pages reviewed at 1356px; 3-column activity choices",
+    "mobile": "Four pages reviewed at actual 390x844; no horizontal overflow; comparison anchors work",
+    "travel_guide_answer_y": {
+      "en": 298.1875,
+      "es": 296.1875
+    },
+    "shared_analytics": "One analytics.js script after load; no Google tag scripts on staging",
+    "trust_tags": "three per hero, existing shared CSS",
+    "forms": "No form changes or submissions",
+    "imagery": "Existing media retained; no new license or exhaustive scene audit claimed",
+    "visual_preview": "17bd4a1e; final deployment differs only in two contact anchors, both read back",
+    "staging_access": "17bd4a1e unauthenticated 302 to Access verified; final URL check saved separately",
+    "noindex_limit": "Prior staging noindex header evidence retained; protected response body cannot be fetched anonymously; no staging indexing controls changed"
   },
   "staging": {
-    "status": "pending deployment"
+    "url": "https://3eac7a5d.mindotours-site.pages.dev",
+    "deployment": "3eac7a5d-586b-431d-81b8-dff172a1892f",
+    "commit": "7ad6ba485c414be066ccc18136a8978d3620a1d7",
+    "authenticated_four_page_readback": true,
+    "status": "success",
+    "final_EN_ES_contact_readback": "/contact/ and /es/contacto/ verified authenticated"
   },
-  "rollback": "Original four page copies preserved in artifact originals; revert editorial commit if needed"
+  "rollback": "Original four page copies preserved in artifact originals; revert editorial commit if needed",
+  "production_baseline": {
+    "commit": "f3240730ff6d2f46633de5742130b485119e2e42",
+    "deployment": "ac9731c3-b9e7-4e61-b57f-7e8ad21830f0"
+  },
+  "shared_sheet_updated": true,
+  "local_master_tsv_updated": true,
+  "notes": [
+    "Production remains f324073 / ac9731c3",
+    "New Spanish specialist contact path returned404 and was replaced before final handoff; both final contacts now same-site",
+    "All existing master CSV cell values preserved; only dated columns added",
+    "No cloud cost or token percentages estimated; no Ollama calls"
+  ],
+  "owner_approval": "Explicit approval publishing all four pages, enriched records and indexing on December 18, 2026",
+  "production": {
+    "commit": "c2350a6f0b76c2b8462b6634b2533aeeedf5bec8",
+    "deployment": "603772c4-cc15-4724-a44e-6e9a4b6a1869",
+    "pull_request": "https://github.com/thecloudforestretreat/mindotours-site/pull/16",
+    "public_readback": "Four HTTP200; candidate matches except Cloudflare-injected script; browser content/canonical/H1 verified"
+  },
+  "indexing": {
+    "date": "2026-12-18",
+    "account": "mindobirdwatching@gmail.com",
+    "property": "sc-domain:mindotours.com",
+    "release": "c2350a6",
+    "attempts": 1,
+    "accepted": 0,
+    "stop_reason": "Quota Exceeded: daily quota; try submitting again tomorrow",
+    "retry_boundary": "No further requests December 18. Reinspect before retry in a later daily quota window; no automatic retry scheduled.",
+    "items": [
+      {
+        "url": "https://mindotours.com/mindo-travel-guide/",
+        "indexed": true,
+        "last_crawl_displayed": "Nov 30, 2026, 12:57:55 AM",
+        "google_canonical": "Inspected URL",
+        "fetch": "Successful",
+        "crawl_allowed": true,
+        "indexing_allowed": true,
+        "request_status": "quota_rejected",
+        "accepted": false
+      },
+      {
+        "url": "https://mindotours.com/es/guia-de-viaje-mindo/",
+        "indexed": true,
+        "last_crawl_displayed": "Nov 30, 2026, 12:35:52 AM",
+        "google_canonical": "Inspected URL",
+        "fetch": "Successful",
+        "crawl_allowed": true,
+        "indexing_allowed": true,
+        "request_status": "not_attempted_after_quota_stop",
+        "accepted": false
+      },
+      {
+        "url": "https://mindotours.com/things-to-do-in-mindo/",
+        "indexed": true,
+        "last_crawl_displayed": "Dec 1, 2026, 11:37:33 AM",
+        "google_canonical": "Inspected URL",
+        "fetch": "Successful",
+        "crawl_allowed": true,
+        "indexing_allowed": true,
+        "request_status": "not_attempted_after_quota_stop",
+        "accepted": false
+      },
+      {
+        "url": "https://mindotours.com/es/cosas-que-hacer-en-mindo/",
+        "indexed": true,
+        "last_crawl_displayed": "Dec 17, 2026, 2:54:02 AM",
+        "google_canonical": "Inspected URL",
+        "fetch": "Successful",
+        "crawl_allowed": true,
+        "indexing_allowed": true,
+        "request_status": "not_attempted_after_quota_stop",
+        "accepted": false
+      }
+    ]
+  },
+  "sheet": {
+    "tab": "mindotours_enriched",
+    "gid": 1208665483,
+    "columns": "DV:EA",
+    "rows": [
+      6,
+      107,
+      137,
+      139
+    ],
+    "exact_readback": true,
+    "visual_readback": true,
+    "historical_baselines_preserved": true
+  }
 }
