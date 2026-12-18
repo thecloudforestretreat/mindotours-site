@@ -6,6 +6,10 @@
 
   if (window.MT_ANALYTICS) return;
 
+  // Public analytics belongs only to the production website.
+  var productionHost = String(window.location.hostname || "").toLowerCase();
+  if (productionHost !== "mindotours.com" && productionHost !== "www.mindotours.com") return;
+
   var config = window.MT_SITE_CONFIG || {};
   var GA_ID = config.analytics && config.analytics.ga4MeasurementId
     ? String(config.analytics.ga4MeasurementId)
@@ -65,6 +69,7 @@
       window.gtag("js", new Date());
       window.gtag("config", GA_ID, {
         send_page_view: true,
+        content_language: language(),
         page_title: document.title,
         page_location: window.location.href,
         page_path: window.location.pathname,
@@ -251,6 +256,7 @@
       source_site: SOURCE_SITE,
       source_domain: window.location.hostname,
       page_language: language(),
+      content_language: language(),
       page_type: pageType(),
       product_family: document.body && document.body.dataset.productFamily
         ? clean(document.body.dataset.productFamily, 80)
