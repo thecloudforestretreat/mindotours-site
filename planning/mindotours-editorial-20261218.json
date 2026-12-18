@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-18",
+  "status": "staging_candidate",
+  "owner_request": "Prepare travel guide and things-to-do EN/ES on staging for approval before publication",
+  "pairs": [
+    {
+      "pair_id": "MT002",
+      "language": "en",
+      "page_path": "/things-to-do-in-mindo/",
+      "counterpart_path": "/es/cosas-que-hacer-en-mindo/"
+    },
+    {
+      "pair_id": "MT002",
+      "language": "es",
+      "page_path": "/es/cosas-que-hacer-en-mindo/",
+      "counterpart_path": "/things-to-do-in-mindo/"
+    },
+    {
+      "pair_id": "MT008",
+      "language": "en",
+      "page_path": "/mindo-travel-guide/",
+      "counterpart_path": "/es/guia-de-viaje-mindo/"
+    },
+    {
+      "pair_id": "MT008",
+      "language": "es",
+      "page_path": "/es/guia-de-viaje-mindo/",
+      "counterpart_path": "/mindo-travel-guide/"
+    }
+  ],
+  "source_basis": [
+    "planning/mindotours-page-plan-2026-09-19.csv",
+    "planning/mindotours-sitemap-seo-master.csv",
+    "Existing four pages; factual/safety qualifications retained",
+    "December 18 GSC/GA4 review in saved mindotours-review-20261218/review.md"
+  ],
+  "material_edits": [
+    "Travel-guide direct answer moved immediately after H1; transport/activity and one-day itinerary links",
+    "Removed internal CRM wording from both travel guides",
+    "Things-to-do concrete activity selection opening and comparison anchor",
+    "One-day plan conditional on transport/access/time, aligned with existing itinerary",
+    "Spanish discovery/final activity links use matching internal Spanish catalog; final inquiry stays on Mindo Tours",
+    "Added missing destination_hub language context attributes; shared analytics unchanged"
+  ],
+  "new_product_claims": false,
+  "imagery_changed": false,
+  "metadata_changed": false,
+  "production_published": false,
+  "indexing_requests": 0,
+  "production_sitemap_changed": false,
+  "human_spanish_review": "pending owner review",
+  "qa": {
+    "site_audit": "82 public HTML pages passed",
+    "bilingual_audit": "41 pairs passed",
+    "javascript_syntax": "passed analytics.js",
+    "diff_check": "passed"
+  },
+  "staging": {
+    "status": "pending deployment"
+  },
+  "rollback": "Original four page copies preserved in artifact originals; revert editorial commit if needed"
+}
