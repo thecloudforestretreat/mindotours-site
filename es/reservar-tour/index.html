@@ -24,8 +24,8 @@
   <meta name="theme-color" content="#0D5925">
   <link rel="stylesheet" href="/assets/css/site.css">
   <link rel="stylesheet" href="/assets/css/header.css">
-  <link rel="stylesheet" href="/assets/css/booking.css?v=20260919-1">
-  <script src="/assets/js/head.js?v=20260920-21" defer></script>
+  <link rel="stylesheet" href="/assets/css/booking.css?v=f09b0f0e554b">
+  <script src="/assets/js/head.js?v=c9bcb3bc0974" defer></script>
   <script src="/assets/js/turnstile.js?v=20260919-2"></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=mtTurnstileReady&amp;render=explicit" async defer></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://mindotours.com/es/reservar-tour/#page","url":"https://mindotours.com/es/reservar-tour/","name":"Reservar un Tour en Mindo","description":"Página de solicitud para tours, actividades e itinerarios privados en Mindo, Ecuador.","inLanguage":"es","isPartOf":{"@type":"WebSite","name":"Mindo Tours","url":"https://mindotours.com/"},"about":{"@type":"Place","name":"Mindo, Ecuador"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Puedo solicitar varias actividades en un mismo día?","acceptedAnswer":{"@type":"Answer","text":"Sí. Indica tus prioridades y el equipo confirmará qué actividades pueden combinarse según horarios, transporte y condiciones."}},{"@type":"Question","name":"¿Debo pagar al enviar la solicitud?","acceptedAnswer":{"@type":"Answer","text":"No. El formulario inicia la planificación y la confirmación de disponibilidad; no procesa un pago."}},{"@type":"Question","name":"¿Qué sucede después de enviar el formulario?","acceptedAnswer":{"@type":"Answer","text":"El equipo revisa fechas, intereses y logística, y responde por correo electrónico o WhatsApp con disponibilidad y próximos pasos."}}]}]}</script>
@@ -44,8 +44,8 @@
             <div class="ghostRow"><a class="btn ghost" href="/es/tours/">Tours</a><a class="btn ghost" href="/es/actividades/">Actividades</a><a class="btn ghost" href="/es/tours-privados-mindo/">Tours privados</a></div>
           </div>
           <div class="heroMiniGrid" aria-label="Información útil">
-            <div class="miniCard"><h3>Una sola solicitud</h3><p>El mismo formulario sirve para naturaleza, aventura, cultura, aves, transporte y planes mixtos.</p></div>
-            <div class="miniCard"><h3>Información que ayuda</h3><ul><li>Fechas y cantidad de personas</li><li>Dos intereses principales</li><li>Ritmo, movilidad y transporte</li></ul></div>
+            <div class="miniCard"><h2>Una sola solicitud</h2><p>El mismo formulario sirve para naturaleza, aventura, cultura, aves, transporte y planes mixtos.</p></div>
+            <div class="miniCard"><h2>Información que ayuda</h2><ul><li>Fechas y cantidad de personas</li><li>Dos intereses principales</li><li>Ritmo, movilidad y transporte</li></ul></div>
           </div>
         </div>
         <div class="heroRight">
@@ -119,8 +119,8 @@
               <div class="cfWrap"><div data-turnstile-widget data-theme="light" data-action="book_tour"></div></div>
               <label class="honeypot" aria-hidden="true">Sitio web<input name="website" type="text" autocomplete="off" tabindex="-1"></label>
               <div class="ctaActions"><button class="btn primary" id="submitBtn" type="submit">Enviar Solicitud</button><a class="btn secondary" href="#" data-whatsapp-message-key="book_tour_es" data-cta-location="booking_form">Reservar por WhatsApp</a><a class="btn ghost" href="#" data-contact-email-link data-email-subject="Solicitud de Tour - Mindo Tours">Enviar por correo</a></div>
-              <div class="success" id="formSuccessMsg">Tu solicitud fue enviada. Revisa tu correo para el siguiente paso.</div>
-              <div class="errorMsg" id="formErrorMsg">No pudimos enviar la solicitud. Intenta nuevamente o usa WhatsApp o correo electrónico.</div>
+              <div class="success" id="formSuccessMsg" role="status" aria-live="polite">Tu solicitud fue enviada. Revisa tu correo para el siguiente paso.</div>
+              <div class="errorMsg" id="formErrorMsg" role="alert">No pudimos enviar la solicitud. Intenta nuevamente o usa WhatsApp o correo electrónico.</div>
               <div class="toast" id="emailToast">Correo electrónico: <span data-contact-email-text></span></div>
             </form>
           </div>
@@ -139,6 +139,6 @@
   </div>
   <script src="/assets/js/includes.js?v=footer-20261104-1" defer></script>
   <script src="/assets/js/site.js" defer></script>
-  <script src="/assets/js/booking.js?v=20260919-5" defer></script>
+  <script src="/assets/js/booking.js?v=cc62228ca7d3" defer></script>
 </body>
 </html>

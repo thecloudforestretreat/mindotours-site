@@ -30,15 +30,41 @@
   ];
   var SOURCE_SITE = config.sourceSite ? String(config.sourceSite) : "mindotours";
 
+  var analyticsGranted = true; // Current default, narrowed by user privacy signals.
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
   window.gtag("consent", "default", {
     ad_storage: "denied",
     ad_user_data: "denied",
     ad_personalization: "denied",
-    analytics_storage: "granted",
+    analytics_storage: leadAllowed() ? "granted" : "denied",
     wait_for_update: 500
   });
+
+  // A tour request is measured only after the intake server confirms it.
+  // Use the existing browser session. Never invent IDs when measurement is blocked.
+  function leadAllowed() {
+    return analyticsGranted && GA_ID && window['ga-disable-' + GA_ID] !== true &&
+      navigator.globalPrivacyControl !== true && navigator.doNotTrack !== '1' &&
+      navigator.doNotTrack !== 'yes' && window.doNotTrack !== '1';
+  }
+  function leadContext() {
+    if (!leadAllowed() || typeof window.gtag !== 'function') return Promise.resolve(null);
+    return new Promise(function (resolve) {
+      var ids = {};
+      var stop = window.setTimeout(function () { resolve(null); }, 550);
+      function collect(name) {
+        window.gtag("get", GA_ID, name, function (value) {
+          ids[name] = value;
+          if (!ids.client_id || !ids.session_id) return;
+          window.clearTimeout(stop);
+          resolve(leadAllowed() ? ids : null);
+        });
+      }
+      collect('client_id');
+      collect('session_id');
+    });
+  }
 
   function loadGTM() {
     if (config.analytics && config.analytics.gtmEnabled === false) return;
@@ -57,7 +83,7 @@
   }
 
   function ensureDirectGa4() {
-    if (!GA_ID) return;
+    if (!GA_ID || !leadAllowed()) return;
     if (!document.querySelector('script[src*="googletagmanager.com/gtag/js?id=' + GA_ID + '"]')) {
       var script = document.createElement("script");
       script.async = true;
@@ -71,7 +97,7 @@
         send_page_view: true,
         content_language: language(),
         page_title: document.title,
-        page_location: window.location.href,
+        page_location: window.location.origin + window.location.pathname,
         page_path: window.location.pathname,
         linker: { domains: ["mindotours.com", "mindobirdwatching.com"] }
       });
@@ -80,6 +106,7 @@
 
   function activateDirectFallback() {
     directFallbackTimer = null;
+    if (!leadAllowed()) { pendingDirectEvents = []; return; }
     if (gtmOwnsGa4()) {
       pendingDirectEvents = [];
       return;
@@ -94,6 +121,9 @@
 
   function queueDirectFallbackEvent(name, payload) {
     if (!GA_ID || gtmOwnsGa4()) return;
+    if (config.analytics && config.analytics.gtmEnabled === false && !directFallbackActive) {
+      activateDirectFallback();
+    }
     if (directFallbackActive) {
       window.gtag("event", name, payload);
       return;
@@ -104,7 +134,7 @@
     }
   }
 
-  loadGTM();
+  if (leadAllowed()) loadGTM();
 
   function clean(value, maxLength) {
     if (value === null || value === undefined) return "";
@@ -249,7 +279,11 @@
     return state;
   }
 
-  var state = currentState();
+  function privateState() {
+    try { window.localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+    return {first_touch:{},last_touch:{},click_ids:{}};
+  }
+  var state = leadAllowed() ? currentState() : privateState();
 
   function context(extra) {
     var base = {
@@ -275,6 +309,8 @@
   }
 
   function track(eventName, parameters) {
+    // The booking endpoint owns generate_lead. Keep attempts and errors diagnostic.
+    if (eventName === "generate_lead" || !leadAllowed()) return;
     var payload = context(parameters || {});
     var gtmPayload = { event: "mbw_event", mbw_event_name: eventName };
     Object.keys(payload).forEach(function (key) { gtmPayload[key] = payload[key]; });
@@ -291,7 +327,7 @@
       source_site: SOURCE_SITE,
       source_domain: window.location.hostname,
       page_language: language(),
-      source_page: window.location.href,
+      source_page: window.location.origin + window.location.pathname,
       website_visitor_id: state.visitor_id,
       website_session_id: state.session_id,
       attribution_status: status,
@@ -325,6 +361,12 @@
   }
 
   function decorateForm(form) {
+    if (!leadAllowed()) {
+      Array.prototype.forEach.call(form.querySelectorAll("input[data-mt-attribution]"), function (input) {
+        input.remove();
+      });
+      return;
+    }
     var values = fieldValues();
     var contactIntentField = form.querySelector('input[name="contact_intent_id"]');
     if (!contactIntentField) {
@@ -340,6 +382,7 @@
         field = document.createElement("input");
         field.type = "hidden";
         field.name = name;
+        field.setAttribute("data-mt-attribution", "");
         form.appendChild(field);
       }
       field.value = values[name];
@@ -393,21 +436,37 @@
     state: state,
     track: track,
     decorateForm: decorateForm,
-    formSuccess: function (form, extra) {
-      track("generate_lead", Object.assign({ form_id: form && form.id ? form.id : "unnamed_form" }, extra || {}));
-    },
+    leadContext: leadContext,
+    leadAllowed: leadAllowed,
+    // Compatibility for a previously cached booking.js. Only the server owns the lead.
+    formSuccess: function () {},
     formError: function (form, extra) {
       track("form_submit_error", Object.assign({ form_id: form && form.id ? form.id : "unnamed_form" }, extra || {}));
     },
     updateConsent: function (consent) {
-      window.gtag("consent", "update", consent || {});
+      if (consent && consent.analytics_storage) {
+        analyticsGranted = consent.analytics_storage === "granted";
+        if (!leadAllowed()) {
+          pendingDirectEvents = [];
+          state = privateState();
+        } else if (!state.visitor_id) {
+          state = currentState();
+        }
+        window.MT_ANALYTICS.state = state;
+        document.querySelectorAll("form").forEach(decorateForm);
+      }
+      window.gtag("consent", "update", Object.assign({}, consent || {}, {
+        analytics_storage: leadAllowed() ? "granted" : "denied"
+      }));
     }
   };
 
+  window.dispatchEvent(new Event("mt:analytics-ready"));
+
   track("page_view_enhanced", {
     page_title: document.title,
-    page_location: window.location.href,
-    page_referrer: document.referrer
+    page_location: window.location.origin + window.location.pathname,
+    page_referrer: externalReferrer()
   });
 
   if (document.readyState === "loading") {

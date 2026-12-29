@@ -1,3 +1,5 @@
+import { reserve, settle, confirmed, measurementContext } from "../inquiry-receipt.js";
+
 export async function onRequestPost(context) {
   const { request, env } = context;
 
@@ -97,65 +99,69 @@ export async function onRequestPost(context) {
     formData.delete("cf-turnstile-response");
     formData.delete("website");
 
-    const upstreamBody = new URLSearchParams();
-    for (const [key, value] of formData.entries()) {
-      upstreamBody.append(key, String(value));
-    }
-
-    const upstreamPromise = fetchAppsScriptResult(env.BOOK_TOUR_APPS_SCRIPT_URL, upstreamBody);
-    const upstreamOutcome = await Promise.race([
-      upstreamPromise.then(
-        (result) => ({ settled: true, result }),
-        (error) => ({ settled: true, error })
-      ),
-      delay(7000).then(() => ({ settled: false }))
-    ]);
-
-    if (!upstreamOutcome.settled) {
-      const backgroundSubmission = upstreamPromise
-        .then((result) => logBackgroundSubmission(result))
-        .catch((err) => console.error("Queued booking destination request failed.", err));
-
-      if (typeof context.waitUntil === "function") {
-        context.waitUntil(backgroundSubmission);
-      }
-
-      return json({
-        ok: true,
-        accepted: true,
-        processing: true
-      }, 202);
-    }
-
-    if (upstreamOutcome.error) {
-      console.error("Booking destination could not be reached.", upstreamOutcome.error);
-      return bookingFailure(request, "upstream-unreachable", 502);
-    }
-
-    const { upstreamRes, text } = upstreamOutcome.result;
-
-    let upstreamJson;
+    // Strip the measurement envelope before passing the form to the existing destination.
+    const measurement = measurementContext(request, formData, env.MT_GA4_MEASUREMENT_ID);
+    let receipt;
     try {
-      upstreamJson = JSON.parse(text);
-    } catch (err) {
-      console.error("Booking destination returned a non-JSON response.", upstreamRes.status);
-      return bookingFailure(request, "upstream-non-json", 502, upstreamRes.status);
+      receipt = await reserve(env, formData);
+    } catch {
+      // A lost write acknowledgement must not cause the intake to be sent twice.
+      console.error("Booking receipt unavailable before intake.");
+      return bookingFailure(request, "receipt-unavailable", 503);
     }
-
-    if (!upstreamRes.ok) {
-      console.error("Booking destination request failed.", upstreamRes.status);
-      return bookingFailure(request, "upstream-http-error", 502, upstreamRes.status);
+    if (receipt?.duplicate) {
+      if (receipt.status === "confirmed") return json({ ok: true, duplicate: true, confirmed: true });
+      if (receipt.status === "rejected") return bookingFailure(request, "upstream-rejected", 502);
+      return processing();
     }
+    for (const key of ["mt_ga_client", "mt_ga_session", "mt_ga_permission", "mt_submission"]) formData.delete(key);
 
-    if (upstreamJson.ok === false) {
-      console.error("Booking destination rejected the request.", upstreamRes.status);
-      return bookingFailure(request, "upstream-rejected", 502, upstreamRes.status);
+    // Keep the workflow key separate from attribution and the guest identity.
+    formData.delete("submission_id");
+    // The deployed booking sheet persists contact_intent_id, not arbitrary envelope fields.
+    if (receipt) {
+      formData.set("submission_id", receipt.id);
+      formData.set("contact_intent_id", "ci_" + receipt.id);
     }
-
-    return json({
-      ok: true,
-      warning: upstreamJson.warning || ""
-    });
+    const upstreamBody = new URLSearchParams();
+    for (const [key, value] of formData.entries()) upstreamBody.append(key, String(value));
+    const finish = async () => {
+      let result, receiptState = "unknown", diagnostic = "upstream-unconfirmed";
+      try {
+        result = await fetchAppsScriptResult(env.BOOK_TOUR_APPS_SCRIPT_URL, upstreamBody);
+        const body = JSON.parse(result.text);
+        if (confirmed(result, body)) receiptState = "confirmed";
+        else if (body?.ok === false) {
+          receiptState = "rejected";
+          diagnostic = "upstream-rejected";
+        } else if (!result.upstreamRes.ok) diagnostic = "upstream-http-error";
+      } catch {
+        diagnostic = result ? "upstream-non-json" : "upstream-unreachable";
+      }
+      // Analytics failure must never change an accepted inquiry into a retry.
+      const measurementTask = settle(env, receipt, receiptState, measurement)
+        .catch(() => console.error("Booking receipt reconciliation needed."));
+      context.waitUntil(measurementTask);
+      if (receiptState === "confirmed") {
+        if (measurement && env.MT_LEAD_DELIVERY === "web" && !env.MT_GA4_API_SECRET) await measurementTask;
+        return json({ ok: true, confirmed: true });
+      }
+      console.warn("Inquiry not confirmed", diagnostic, result?.upstreamRes.status || 0);
+      if (receiptState === "rejected") return bookingFailure(request, diagnostic, 502, result.upstreamRes.status);
+      return processing();
+    };
+    // Attach before the first await so the same upstream work finishes even if
+    // the phone disconnects or the slow-response branch wins the race.
+    const completion = finish();
+    context.waitUntil(completion.then(() => undefined));
+    let timer;
+    try {
+      return await Promise.race([
+        completion, new Promise(resolve => { timer = setTimeout(() => resolve(processing()), 7000); })
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
   } catch (err) {
     console.error("Server error while processing booking request.", err);
     return json({ ok: false, message: "Server error while processing booking request." }, 500);
@@ -168,24 +174,8 @@ async function fetchAppsScriptResult(url, body) {
   return { upstreamRes, text };
 }
 
-function logBackgroundSubmission({ upstreamRes, text }) {
-  if (!upstreamRes.ok) {
-    console.error("Queued booking destination request failed.", upstreamRes.status);
-    return;
-  }
-
-  try {
-    const upstreamJson = JSON.parse(text);
-    if (upstreamJson.ok === false) {
-      console.error("Queued booking destination rejected the request.", upstreamRes.status);
-    }
-  } catch (err) {
-    console.error("Queued booking destination returned a non-JSON response.", upstreamRes.status);
-  }
-}
-
-function delay(milliseconds) {
-  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+function processing() {
+  return json({ ok: true, accepted: true, processing: true, confirmed: false }, 202);
 }
 
 async function fetchAppsScriptWithRedirects(url, body) {

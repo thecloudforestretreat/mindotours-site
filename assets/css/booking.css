@@ -10,7 +10,7 @@ body.book-tour-page .ctaRow,body.book-tour-page .ghostRow{display:flex;flex-wrap
 body.book-tour-page .heroMiniGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 body.book-tour-page .miniCard,body.book-tour-page .trustPanel,body.book-tour-page .supportCard,body.book-tour-page .formCard,body.book-tour-page .sideCard,body.book-tour-page .faqCard,body.book-tour-page .ctaStrip{border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.8);box-shadow:var(--shadow)}
 body.book-tour-page .miniCard{min-height:100%;padding:14px}
-body.book-tour-page .miniCard h3,body.book-tour-page .sideCard h3{margin:0 0 6px;color:var(--ink);font-size:14px;font-weight:900;line-height:1.25}
+body.book-tour-page .miniCard :is(h2,h3),body.book-tour-page .sideCard h3{margin:0 0 6px;color:var(--ink);font-size:14px;font-weight:900;line-height:1.25}
 body.book-tour-page .miniCard p,body.book-tour-page .miniCard ul,body.book-tour-page .sideCard p,body.book-tour-page .sideCard ul{margin:0;color:var(--muted);font-size:13px;line-height:1.52}
 body.book-tour-page .miniCard ul,body.book-tour-page .sideCard ul{padding-left:17px}
 body.book-tour-page .miniCard li,body.book-tour-page .sideCard li{margin:0 0 5px}
@@ -86,3 +86,10 @@ body.book-tour-page .honeypot{position:absolute!important;left:-9999px!important
 @media(max-width:820px){body.book-tour-page .heroRight,body.book-tour-page .bookingSide,body.book-tour-page .heroMiniGrid,body.book-tour-page .row2,body.book-tour-page .ctaActions,body.book-tour-page .pillGrid{grid-template-columns:1fr}body.book-tour-page .rowPhone,body.book-tour-page .rowDatesGuests,body.book-tour-page .dateRange,body.book-tour-page .quickFacts{grid-template-columns:1fr}}
 @media(max-width:640px){body.book-tour-page .page{padding:18px;background:linear-gradient(rgba(244,248,238,.94),rgba(244,248,238,.94)),url('/assets/mt_park_page_02-optimized-1600.webp') center top/cover no-repeat}body.book-tour-page .section{margin-top:22px;padding-top:22px}body.book-tour-page .carouselViewport{height:240px}body.book-tour-page h1{max-width:none}body.book-tour-page .ctaStrip{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){body.book-tour-page .carouselTrack{transition:none}}
+
+/* Keep the language switch and the booking brand separate on small phones. */
+@media (max-width: 375px) {
+  body.book-tour-page .siteHeader { gap: 6px; padding-inline: 9px; }
+  body.book-tour-page .siteHeader .brand { gap: 5px; white-space: normal; }
+  body.book-tour-page .siteHeader .brand strong { line-height: 1.15; }
+}

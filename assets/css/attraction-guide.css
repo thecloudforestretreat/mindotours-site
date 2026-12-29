@@ -253,3 +253,11 @@
 /* Match the shared hero crops on stacked layouts. */
 @media(max-width:900px){.attractionHeroMedia{height:auto;min-height:0}.attractionHeroMedia img{flex:none;height:400px;min-height:0;object-fit:cover}}
 @media(max-width:640px){.attractionHeroMedia img{height:300px}}
+
+/* Allow the guide name and switcher to fit side by side on narrow phones. */
+@media (max-width:375px) {
+  .attraction-page .siteHeader {gap:6px;padding-inline:9px}
+  .attraction-page .siteHeader .brand {gap:5px;white-space:normal}
+  .attraction-page .siteHeader .brand strong {line-height:1.15}
+}
+.attraction-page a.attractionTag {text-decoration:underline;text-underline-offset:3px}

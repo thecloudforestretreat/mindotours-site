@@ -20,7 +20,7 @@
 
   loadScript("/assets/js/site-config.js?v=20260920-22")
     .then(function () {
-      return loadScript("/assets/js/analytics.js?v=20260919-4");
+      return loadScript("/assets/js/analytics.js?v=9a8890233a50");
     })
     .catch(function (error) {
       if (window.console && console.error) {
