@@ -2,6 +2,11 @@
 // The intake destination stays authoritative. Never infer a booking or payment.
 const ticketPattern = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 
+// Classify internal aliases once per intake. Do not store the address in the ledger.
+function isInternalTest(form) {
+  return /^admin\+mtqa[\w-]*@mindobirdwatching\.com$/i.test(String(form.get("email") || "").trim());
+}
+
 export function measurementContext(request, form, measurementId) {
   const host = new URL(request.url).hostname;
   const cid = form.get("mt_ga_client");
@@ -10,7 +15,7 @@ export function measurementContext(request, form, measurementId) {
       request.headers.get("Sec-GPC") === "1" || request.headers.get("DNT") === "1" ||
       form.get("mt_ga_permission") !== "granted" || !/^G-[A-Z0-9]{6,18}$/.test(measurementId) ||
       !/^\d{1,14}\.\d{1,14}$/.test(cid) || !/^[1-9]\d{8,11}$/.test(sid)) return null;
-  const qa = /^admin\+mtqa[\w-]*@mindobirdwatching\.com$/i.test(form.get("email") || "");
+  const qa = isInternalTest(form);
   return { client_id: cid, session_id: Number(sid), qa };
 }
 
@@ -27,8 +32,8 @@ export async function reserve(env, form) {
   }
   const created = Math.floor(Date.now()/1000);
   const result = await db.prepare(
-    "INSERT INTO mt_inquiry_receipts (receipt, created_at, lang) VALUES (?, ?, ?) ON CONFLICT(receipt) DO NOTHING"
-  ).bind(id, created, lang).run();
+    "INSERT INTO mt_inquiry_receipts (receipt, created_at, lang, is_qa) VALUES (?, ?, ?, ?) ON CONFLICT(receipt) DO NOTHING"
+  ).bind(id, created, lang, isInternalTest(form) ? 1 : 0).run();
   if (!result.success) throw new Error("Receipt reservation unavailable");
   if (result.meta.changes === 1) return {id, lang, created};
   const row = await db.prepare("SELECT intake FROM mt_inquiry_receipts WHERE receipt=?").bind(id).first();
@@ -60,9 +65,11 @@ export async function settle(env, receipt, status, measurement) {
   const target = new URL("https://www.google-analytics.com/mp/collect");
   target.searchParams.set("measurement_id", env.MT_GA4_MEASUREMENT_ID);
   target.searchParams.set("api_secret", env.MT_GA4_API_SECRET);
+  // Pages' current compatibility date rejects redirect="error" before fetch.
+  // Manual mode prevents forwarding the private query to another origin.
   let result;
   try {
-    const r = await fetch(target, {method:"POST", redirect:"error", headers:{"Content-Type":"application/json"},
+    const r = await fetch(target.toString(), {method:"POST", redirect:"manual", headers:{"Content-Type":"application/json"},
       body:JSON.stringify(payload), signal:AbortSignal.timeout(4500)});
     result = r.ok ? "sent" : "failed";
   } catch { result = "uncertain"; }
